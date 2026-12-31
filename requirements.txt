@@ -1,2 +1,2 @@
 -r requirements-core.txt
-torch>=2.2        # only for the Neural lab; the rest of the app runs without it
+torch>=2.16.0        # only for the Neural lab; the rest of the app runs without it

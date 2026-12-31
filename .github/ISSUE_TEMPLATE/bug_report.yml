@@ -1,0 +1,38 @@
+name: Bug
+description: Something does not work or gives a wrong result
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Also say what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be repeated?
+      description: The page, the settings and the seed
+      placeholder: |
+        1. Open Race
+        2. Choose CEC 2017, f5, d = 30
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Windows 11, Python 3.12, Firefox
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Text from the terminal
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots or other information

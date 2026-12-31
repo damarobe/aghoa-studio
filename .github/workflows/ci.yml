@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - { os: windows-latest, python: "3.12" }
+          - { os: macos-latest, python: "3.12" }
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-core.txt
+      - run: python -m pip install -r requirements-core.txt
+      - run: python tests/check.py
+      - run: python tests/smoke.py
+
+  pages:
+    name: Pages in Chromium, with PyTorch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/smoke.py
+      - run: python tests/ui.py
+
+  native:
+    name: C++ engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy
+      - name: Build
+        run: |
+          mkdir -p native/build
+          unzip -q data/cec2017_input.zip -d native/build/input_data
+          g++ -O3 -march=native -std=c++17 -w native/main.cpp -o native/build/aghoa
+      - name: Run one case and compare it with the stored errors
+        run: |
+          cd native/build
+          ./aghoa 17 10 100000 51 5 aghoa2s out.bin
+          python - <<'PY'
+          import numpy as np
+          new = np.fromfile("out.bin").reshape(-1, 204)[:, 2]
+          old = np.load("../../data/study.npz")["err10"][0, 3]
+          same = np.isclose(np.where(new < 1e-8, 0, new), np.where(old < 1e-8, 0, old), atol=1e-8).sum()
+          print(f"{same} of 51 runs gave the stored error; medians {np.median(new):.3g} and {np.median(old):.3g}")
+          assert abs(new.mean() - old.mean()) < 0.5
+          PY

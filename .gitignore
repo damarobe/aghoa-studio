@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+.venv/
+venv/
+
+# C++ engine, built on first use
+native/build/
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

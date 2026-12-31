@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.gif binary
+*.npz binary
+*.zip binary
+*.woff2 binary
+*.inc linguist-language=C++
+frontend/vendor/** linguist-vendored
+native/cec17_fast.inc linguist-vendored
+data/** linguist-generated

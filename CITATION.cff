@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: If you use this software or the AGHOA-II method, please cite it as below.
+type: software
+title: "AGHOA Studio: an interactive app for the AGHOA-II optimizer"
+version: 1.0.1
+date-released: 2026-12-31
+license: GPL-3.0-only
+repository-code: https://github.com/damarobe/aghoa-studio
+authors:
+  - family-names: Damaševičius
+    given-names: Robertas
+keywords:
+  - global optimization
+  - differential evolution
+  - CMA-ES
+  - metaheuristics
+  - CEC 2017
+  - Asian giant hornet
+preferred-citation:
+  type: unpublished
+  title: "AGHOA-II: Success-Controlled Raids and Covariance-Learning Heat Balls for Bound-Constrained Global Optimization"
+  authors:
+    - family-names: Damaševičius
+      given-names: Robertas
+  year: 2026
+  notes: Manuscript
